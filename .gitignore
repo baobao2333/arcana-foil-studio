@@ -1,0 +1,5 @@
+/dist/
+/.venv/
+/local-art/
+__pycache__/
+*.py[cod]
