@@ -50,7 +50,7 @@ def packages():
 def run_browser():
     errors=[];net=[]
     with sync_playwright() as p:
-        b=p.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL"),headless=True)
+        b=p.chromium.launch(channel=os.environ.get("BROWSER_CHANNEL","chromium"),headless=True)
         context=b.new_context(viewport={"width":1150,"height":800},offline=True)
         page=context.new_page();page.on("pageerror",lambda e:errors.append(str(e)))
         page.on("request",lambda r:net.append(r.url.split(":")[0]))
@@ -124,6 +124,11 @@ def run_browser():
         assert len(set(hashes))==18
         check_particles(fallback)
         fallback.click("#next");fallback.wait_for_selector('#view[data-card="02-priestess"]')
+        page.select_option("#finish-choice","ice");page.select_option("#flare","arc")
+        page.evaluate("view.getContext('webgl').getExtension('WEBGL_lose_context').loseContext()")
+        page.wait_for_selector('#view[data-renderer="Canvas 2D"]')
+        page.click("#next");page.wait_for_selector('#view[data-card="02-priestess"]')
+        assert page.locator("#finish-choice").input_value()=="ice" and page.locator("#flare").input_value()=="arc"
         b.close()
     assert not errors,errors
     print(json.dumps({"cards":78,"finishes":18,"particles":flare_results,"renderer":mode,"medianFrameMs":round(statistics.median(intervals),2),
